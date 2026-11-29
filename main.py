@@ -1,4 +1,5 @@
 import json,math,os
+from bisect import bisect_left,bisect_right
 from statistics import median as M
 I="insufficient_data";N="no_change"
 def Q(a,f):
@@ -21,7 +22,7 @@ def C(T,V):
   A,Z=s[:gi+1],s[gi+1:]
   if M(A)<=M(Z)-L5:
    th=(s[gi]+s[gi+1])/2;u=[k for k in range(n)if y[k]<th];v=[k for k in range(n)if y[k]>=th]
-   if(u and v and max(u)>min(v)and min(u)<max(v))or len(v)<15 or t[v[-1]]-t[v[0]]<14:H=th
+   if not(len(v)<15 and len(u)>=15 and t[u[-1]]-t[u[0]]>=14):H=th
  at=[(t[k],y[k])for k in range(n)if H is None or y[k]>=H]
  if len(at)<15 or at[-1][0]-at[0][0]<14:return I,None
  cl=[]
@@ -79,11 +80,15 @@ def C(T,V):
   ba=M(bv);tc=max(.18,3*sg)
   for kk in range(2,6):
    if len(cl)<kk+1:break
-   tl=cl[-kk:];pr=cl[-kk-1]
+   tl=cl[-kk:];pr=[p for p in at if p[0]<tl[0][0]][-1]
    if min(p[1]for p in tl)<=ba+.15:continue
    if M([p[1]for p in tl])<=ba+tc:continue
    if tl[0][0]-pr[0]>5:continue
-   if any(p[1]>ba+tc for p in cl[:-kk]):continue
+   q=0;ve=False
+   for p in cl[:-kk]:
+    q=q+1 if p[1]>ba+tc else 0
+    if q>=2:ve=True;break
+   if ve:continue
    mid=(pr[0]+tl[0][0])/2
    if at[-1][0]-mid<7:return I,None
   return N,None
@@ -98,13 +103,13 @@ def C(T,V):
   if p is None or q is None or q-p>.3 or pk-p<nd:return N,None
  pl=[bq[i]for i in range(nb)if bt[i]<on]
  if pl:
-  b=Q(pl,.6);th=max(.12,2.5*sg);st=max(at[0][0],on-25)
+  b=Q(pl,.6);th=max(.12,2.5*sg);st=max(at[0][0],on-25);ct=[p[0]for p in cl]
   for ix in range(len(cl)):
    tk,yk=cl[ix]
    if tk<st or yk<=b+th:continue
    nx=[p[1]for p in cl[ix+1:ix+4]]
    if len(nx)>=2 and sum(1 for v in nx if v>b+th)<2:continue
-   wn=[p[1]for p in cl if tk+.5<=p[0]<=tk+4]
+   wn=[p[1]for p in cl[bisect_left(ct,tk+.5):bisect_right(ct,tk+4)]]
    if len(wn)<3:wn=[p[1]for p in cl[ix+1:ix+6]]
    t2=max(th,.7*dl)if kd=="step" else max(th,.4*dl)if kd=="spike" else .2
    if len(wn)>=3 and M(wn)<=b+t2:continue
